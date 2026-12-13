@@ -16,23 +16,33 @@ class CountryDetailModel {
   });
 
   CountryDetailModel.fromJson(Map<String, dynamic> json) {
-    flags = json['flags'] != null ? Flags.fromJson(json['flags']) : null;
-    name = json['name'] != null ? Name.fromJson(json['name']) : null;
-    capital = json['capital'].cast<String>();
+    flags = json['flag'] != null ? Flags.fromJson(json['flag']) : null;
+    name = json['names'] != null ? Name.fromJson(json['names']) : null;
+    capital = (json['capitals'] as List?)
+        ?.map((capital) {
+          if (capital is Map) {
+            return (capital['name'] ?? '').toString();
+          }
+          return capital.toString();
+        })
+        .where((name) => name.isNotEmpty)
+        .toList();
     region = json['region'];
     subregion = json['subregion'];
-    population = json['population'];
+    population = (json['population'] as num?)?.toInt();
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     if (flags != null) {
-      data['flags'] = flags!.toJson();
+      data['flag'] = flags!.toJson();
     }
     if (name != null) {
-      data['name'] = name!.toJson();
+      data['names'] = name!.toJson();
     }
-    data['capital'] = capital;
+    data['capitals'] = capital
+        ?.map((name) => <String, dynamic>{'name': name})
+        .toList();
     data['region'] = region;
     data['subregion'] = subregion;
     data['population'] = population;
@@ -48,32 +58,35 @@ class Flags {
   Flags({this.png, this.svg, this.alt});
 
   Flags.fromJson(Map<String, dynamic> json) {
-    png = json['png'];
-    svg = json['svg'];
-    alt = json['alt'];
+    png = _nonEmpty(json['url_png']);
+    svg = _nonEmpty(json['url_svg']);
+    alt = json['description'] ?? json['emoji'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['png'] = png;
-    data['svg'] = svg;
-    data['alt'] = alt;
+    data['url_png'] = png;
+    data['url_svg'] = svg;
+    data['description'] = alt;
     return data;
   }
 }
 
+String? _nonEmpty(dynamic value) =>
+    value is String && value.isNotEmpty ? value : null;
+
 class Name {
   String? common;
   String? official;
-  NativeName? nativeName;
+  Map<String, dynamic>? nativeName;
 
   Name({this.common, this.official, this.nativeName});
 
   Name.fromJson(Map<String, dynamic> json) {
     common = json['common'];
     official = json['official'];
-    nativeName = json['nativeName'] != null
-        ? NativeName.fromJson(json['nativeName'])
+    nativeName = json['native'] is Map<String, dynamic>
+        ? json['native'] as Map<String, dynamic>
         : null;
   }
 
@@ -82,45 +95,8 @@ class Name {
     data['common'] = common;
     data['official'] = official;
     if (nativeName != null) {
-      data['nativeName'] = nativeName!.toJson();
+      data['native'] = nativeName;
     }
-    return data;
-  }
-}
-
-class NativeName {
-  Mya? mya;
-
-  NativeName({this.mya});
-
-  NativeName.fromJson(Map<String, dynamic> json) {
-    mya = json['mya'] != null ? Mya.fromJson(json['mya']) : null;
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    if (mya != null) {
-      data['mya'] = mya!.toJson();
-    }
-    return data;
-  }
-}
-
-class Mya {
-  String? official;
-  String? common;
-
-  Mya({this.official, this.common});
-
-  Mya.fromJson(Map<String, dynamic> json) {
-    official = json['official'];
-    common = json['common'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['official'] = official;
-    data['common'] = common;
     return data;
   }
 }

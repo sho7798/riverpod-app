@@ -17,9 +17,11 @@ class CountryListView extends StatelessWidget {
         final String? flagLink = countryModel.flags?.png;
         return InkWell(
           onTap: () {
-            context.push(
-              "${Routes.detailRoute}/${countryModel.name?.common}?$official=${countryModel.name?.official}",
+            final uri = Uri(
+              path: '${Routes.detailRoute}/${countryModel.name?.common}',
+              queryParameters: {official: countryModel.name?.official ?? ''},
             );
+            context.push(uri.toString());
           },
           child: Card(
             child: Column(
@@ -29,8 +31,14 @@ class CountryListView extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      if (flagLink != null)
-                        Image.network(flagLink, width: 100, height: 100),
+                      if (flagLink != null && flagLink.isNotEmpty)
+                        Image.network(
+                          flagLink,
+                          width: 100,
+                          height: 100,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(Icons.flag_outlined, size: 100),
+                        ),
                       SizedBox(
                         width: MediaQuery.sizeOf(context).width * 0.6,
                         child: Text(

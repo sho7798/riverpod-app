@@ -1,29 +1,52 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:app_with_riverpod/app/app.dart';
+import 'package:app_with_riverpod/data/model/country_list_model.dart';
+import 'package:app_with_riverpod/ui/widgets/country_list_view.dart';
+import 'package:app_with_riverpod/ui/widgets/failed_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('country list renders country names', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CountryListView(
+            countryList: [
+              CountryListModel(
+                name: Name(common: 'Canada', official: 'Canada'),
+              ),
+              CountryListModel(
+                name: Name(common: 'Japan', official: 'Japan'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Canada'), findsOneWidget);
+    expect(find.text('Japan'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('failed widget shows the error and retries', (
+    WidgetTester tester,
+  ) async {
+    var retried = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FailedWidget(
+            errorMessage: 'Something went wrong',
+            tryAgain: () => retried = true,
+          ),
+        ),
+      ),
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Something went wrong'), findsOneWidget);
+
+    await tester.tap(find.text('Try Again'));
+    expect(retried, isTrue);
   });
 }

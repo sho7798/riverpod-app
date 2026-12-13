@@ -1,4 +1,5 @@
 import 'package:app_with_riverpod/data/service/country_service.dart';
+import 'package:app_with_riverpod/data/service/error_message.dart';
 import 'package:app_with_riverpod/state/country_detail_state/country_detail_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,7 +20,7 @@ class CountryDetailNotifier extends AutoDisposeNotifier<CountryDetailState> {
       final country = await _countryService.getCountry(name);
       state = CountryDetailSuccess(country);
     } catch (e) {
-      state = CountryDetailFailed(e.toString());
+      state = CountryDetailFailed(friendlyErrorMessage(e));
     }
   }
 }

@@ -37,7 +37,12 @@ class CountryDetailWidget extends StatelessWidget {
               title: Text('Capital'),
               trailing: Text(model.capital?.join(',') ?? ""),
             ),
-            if (flagLink != null) Image.network(flagLink),
+            if (flagLink != null && flagLink.isNotEmpty)
+              Image.network(
+                flagLink,
+                errorBuilder: (context, error, stackTrace) =>
+                    const Icon(Icons.flag_outlined, size: 100),
+              ),
           ],
         ),
       ),

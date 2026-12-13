@@ -2,6 +2,7 @@ import 'package:app_with_riverpod/state/country_list_state/country_list_state.da
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/model/country_list_model.dart';
 import '../../data/service/country_service.dart';
+import '../../data/service/error_message.dart';
 
 class CountryListNotifier extends Notifier<CountryListState> {
   final CountryService _countryListService = CountryService();
@@ -17,7 +18,7 @@ class CountryListNotifier extends Notifier<CountryListState> {
           .getCountryList();
       state = CountryListSuccess(countryList);
     } catch (e) {
-      state = CountryListFailed(e.toString());
+      state = CountryListFailed(friendlyErrorMessage(e));
     }
   }
 }
